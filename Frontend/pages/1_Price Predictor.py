@@ -12,7 +12,7 @@ st.markdown("""
 
         .page-title { font-size: 1.6rem; font-weight: 700; color: #e2e8f0; margin-bottom: 0.1rem; }
         .page-sub   { font-size: 0.88rem; color: #94a3b8; margin-bottom: 1rem; }
-
+ 
         .section-title {
             font-size: 0.82rem;
             font-weight: 600;

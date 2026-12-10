@@ -184,4 +184,4 @@ st.markdown(f'<div class="tech-pills">{pills_html}</div>', unsafe_allow_html=Tru
 st.markdown("<br>", unsafe_allow_html=True)
 st.info("👈 Use the sidebar to navigate to **Price Predictor** or **Analysis App**")
 
-st.markdown('<div class="footer">Built by Apurba · Gurgaon Real Estate ML System</div>', unsafe_allow_html=True)
+st.markdown('<div class="footer">Built by Apurba · Gurgaon Real Estate ML System</div>', unsafe_allow_html=True) 
