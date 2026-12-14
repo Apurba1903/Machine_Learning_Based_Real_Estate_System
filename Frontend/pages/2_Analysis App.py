@@ -4,6 +4,7 @@ import plotly.express as px
 import pickle
 from wordcloud import WordCloud
 import matplotlib.pyplot as plt
+import seaborn as sns
 
 
 st.set_page_config(page_title="Plotting Demo", page_icon="📈")
@@ -76,6 +77,51 @@ else:
     color='bedRoom', 
     title='Area vs Price for Flat')
 
-
-
 st.plotly_chart(fig1, use_container_width=True)
+
+
+
+
+
+st.header('Pie Chart of Bedroom Distribution')
+
+
+sector_options = new_df['sector'].unique().tolist()
+sector_options.insert(0, 'overall')
+
+selected_sector = st.selectbox('Select Sector', sector_options)
+
+
+if selected_sector == 'overall':
+    fig2 = px.pie(new_df, names='bedRoom')
+    st.plotly_chart(fig2, use_container_width=True)
+else:
+    fig2 = px.pie(new_df[new_df['sector'] == selected_sector], names='bedRoom', title=f'Bedroom Distribution in {selected_sector}')
+    st.plotly_chart(fig2, use_container_width=True)
+
+
+
+st.header('Side by Side BHK Price Comparison')
+
+# Create side by side boxplots of the total bill amounts by day
+fig3= px.box(new_df[new_df['bedRoom'] <= 4],x='bedRoom', y='price', title='BHK Price Range')
+
+st.plotly_chart(fig3, use_container_width=True)
+
+
+
+st.header('Side by Side DistPlot for Property Type')
+
+fig4 = sns.displot(
+    data=new_df,
+    x='price',
+    hue='property_type',
+    kind='kde',
+    fill=True,
+    alpha=0.4,
+    palette={'flat': '#38bdf8', 'house': '#f97316'},
+    height=6,
+    aspect=1.6)
+
+st.pyplot(fig4, use_container_width=True)
+
