@@ -15,7 +15,7 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "datasets"
 
 # Newer Streamlit uses width="stretch"; older versions use use_container_width=True
 STRETCH = ({"width": "stretch"} if "width" in inspect.signature(st.plotly_chart).parameters
-           else {"use_container_width": True})
+            else {"use_container_width": True})
 
 ACCENT, ORANGE, GREEN = "#38bdf8", "#f97316", "#34d399"
 MIN_LISTINGS = 5      # sectors with fewer listings get a "treat with caution" warning
@@ -34,17 +34,17 @@ st.markdown("""
     label[data-testid="stWidgetLabel"] p { color: #cbd5e1 !important; font-size: 0.88rem !important; }
 
     .kpi { background: #1e293b; border: 1px solid #334155; border-radius: 12px;
-           padding: 1.05rem 1.2rem; text-align: center; }
+            padding: 1.05rem 1.2rem; text-align: center; }
     .kpi-num   { font-size: 1.6rem; font-weight: 700; color: #f1f5f9; line-height: 1.2; }
     .kpi-label { font-size: 0.72rem; color: #94a3b8; margin-top: 4px; font-weight: 500;
-                 text-transform: uppercase; letter-spacing: 0.6px; }
+                    text-transform: uppercase; letter-spacing: 0.6px; }
 
     .section-title { font-size: 1.15rem; font-weight: 600; color: #e2e8f0;
-                     border-left: 4px solid #38bdf8; padding-left: 0.75rem; margin: 1.6rem 0 0.3rem 0; }
+                        border-left: 4px solid #38bdf8; padding-left: 0.75rem; margin: 1.6rem 0 0.3rem 0; }
     .section-sub { font-size: 0.88rem; color: #94a3b8; margin: 0 0 1rem 1.1rem; }
 
     .result { background: #1e293b; border: 1px solid #334155; border-radius: 14px;
-              padding: 1.2rem 1.4rem; text-align: center; border-top: 4px solid #38bdf8; }
+                padding: 1.2rem 1.4rem; text-align: center; border-top: 4px solid #38bdf8; }
     .result.up   { border-top-color: #34d399; }
     .result.down { border-top-color: #f97316; }
     .result-label { font-size: 0.74rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 500; }
@@ -54,21 +54,21 @@ st.markdown("""
     .result-sub { font-size: 0.82rem; color: #94a3b8; }
 
     .insight { background: #0f2a3a; border-left: 4px solid #38bdf8; border-radius: 0 10px 10px 0;
-               padding: 0.85rem 1.1rem; font-size: 0.93rem; color: #cbd5e1; margin: 0.7rem 0; line-height: 1.55; }
+                padding: 0.85rem 1.1rem; font-size: 0.93rem; color: #cbd5e1; margin: 0.7rem 0; line-height: 1.55; }
     .insight b { color: #f1f5f9; }
     .warn { background: #2a1f14; border-left: 4px solid #f97316; border-radius: 0 10px 10px 0;
             padding: 0.75rem 1.1rem; font-size: 0.9rem; color: #fdba74; margin: 0.7rem 0; }
 
     .table-wrap { border: 1px solid #334155; border-radius: 12px; overflow-x: auto; margin-top: 0.8rem; }
-    table.res { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    table.res { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 0 !important; }
     table.res th { background: #0f2a3a; color: #38bdf8; text-align: left; padding: 0.7rem 1rem;
-                   font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.6px; }
+                    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.6px; }
     table.res td { padding: 0.65rem 1rem; border-top: 1px solid #273449; color: #e2e8f0; background: #1e293b; }
     .up-t { color: #34d399; font-weight: 600; }  .down-t { color: #fb923c; font-weight: 600; }
     .muted { color: #94a3b8; }
 
     .footer { text-align: center; color: #64748b; font-size: 0.8rem; margin-top: 3rem;
-              padding-top: 1.5rem; border-top: 1px solid #1e293b; }
+                padding-top: 1.5rem; border-top: 1px solid #1e293b; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -140,7 +140,7 @@ try:
     coef_table, meta, df = load_assets()
 except FileNotFoundError as e:
     st.error(f"Missing file: {Path(e.filename).name}. Run the export cells in the notebook and save the "
-             f"insights_*.pkl files into {DATA_DIR}.")
+                f"insights_*.pkl files into {DATA_DIR}.")
     st.stop()
 
 baseline_sector, baseline_age = meta["baseline_sector"], meta["baseline_age"]
@@ -188,19 +188,19 @@ FEATURES = {
     "Built-up area": {"col": "built_up_area",   "kind": "area"},
     "Servant room":  {"col": "servant room",    "kind": "choice", "labels": {0: "No", 1: "Yes"}},
     "Furnishing":    {"col": "furnishing_type", "kind": "choice",
-                      "labels": {0: "Unfurnished", 1: "Semi-furnished", 2: "Furnished"}},
+                        "labels": {0: "Unfurnished", 1: "Semi-furnished", 2: "Furnished"}},
     "Luxury level":  {"col": "luxury_category", "kind": "choice", "labels": {0: "Low", 1: "Medium", 2: "High"}},
     "Property type": {"col": "property_type",   "kind": "choice", "labels": {0: "Flat", 1: "House"}},
     "Property age":  {"kind": "category",
-                      "labels": {"new": "New", "old": "Old", "under construction": "Under construction"}},
+                        "labels": {"new": "New", "old": "Old", "under construction": "Under construction"}},
 }
 
 # ───────────────────────────── Hero + KPIs ─────────────────────────────
 st.markdown(f"""
 <div class="hero">
     <h1>🧠 Price Insights</h1>
-    <p>What really moves a Gurgaon property's price? A regression model trained on {meta['n_obs']:,} listings
-       turns every feature into a plain-English "what if".</p>
+    <p>What really moves a property's price? A regression model trained on {meta['n_obs']:,} listings
+        turns every feature into a plain-English "what if".</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -214,13 +214,13 @@ section("Your starting point", "Every what-if below is applied to this price.")
 s1, s2 = st.columns([1, 2])
 with s1:
     base_price = st.number_input("Current price of your property (₹ Cr)", min_value=0.05, max_value=100.0,
-                                 value=round(median_price, 2), step=0.05, format="%.2f", key="base_price")
+                                    value=1.00, step=0.05, format="%.2f", key="base_price")
 with s2:
     st.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
     st.caption("Percent changes come from the model. Rupee amounts are simply that percentage applied to this price.")
 
 tab1, tab2, tab3, tab4 = st.tabs(["🔎 What drives price", "🧪 What-if scenario",
-                                  "📍 Sector comparison", "📐 Size calculator"])
+                                    "📍 Sector comparison", "📐 Size calculator"])
 
 # ───────────────────────────── Tab 1: drivers ─────────────────────────────
 with tab1:
@@ -229,11 +229,11 @@ with tab1:
             "Faded bars are not statistically reliable.")
 
     NAMES = {"bedRoom": "Bedrooms", "bathroom": "Bathrooms", "built_up_area": "Built-up area",
-             "servant room": "Servant room", "furnishing_type": "Furnishing", "luxury_category": "Luxury level",
-             "property_type": "House (vs flat)"}
+                "servant room": "Servant room", "furnishing_type": "Furnishing", "luxury_category": "Luxury level",
+                "property_type": "House (vs flat)"}
     drivers = coef_table[coef_table["kind"].isin(["numeric", "age"])].copy()
     drivers["label"] = [NAMES.get(i, f"{i.split('_', 1)[1].title()} (vs {baseline_age})"
-                                  if i.startswith("agePossession_") else i) for i in drivers.index]
+                                    if i.startswith("agePossession_") else i) for i in drivers.index]
     drivers["pct_sd"] = np.expm1(drivers["std_coef"]) * 100
     drivers["reliable"] = drivers["p_value"] < 0.05
     drivers = drivers.sort_values("std_coef")
@@ -260,22 +260,22 @@ with tab1:
 
     section("Effect of one natural step", "A step is +1 bedroom, +100 sq.ft, one level up, and so on.")
     STEPS = [("Bedrooms", "bedRoom", 1, "+1 bedroom"), ("Bathrooms", "bathroom", 1, "+1 bathroom"),
-             ("Built-up area", "built_up_area", 100, "+100 sq.ft"), ("Servant room", "servant room", 1, "Add a servant room"),
-             ("Furnishing", "furnishing_type", 1, "One level up"), ("Luxury level", "luxury_category", 1, "One level up"),
-             ("Property type", "property_type", 1, "Flat → house")]
+                ("Built-up area", "built_up_area", 100, "+100 sq.ft"), ("Servant room", "servant room", 1, "Add a servant room"),
+                ("Furnishing", "furnishing_type", 1, "One level up"), ("Luxury level", "luxury_category", 1, "One level up"),
+                ("Property type", "property_type", 1, "Flat → house")]
     rows = ""
     for label, col, step, desc in STEPS:
         c = coef_table.loc[col]
         pct = np.expm1(c["coef"] * step)
         evidence = "✅ reliable" if c["p_value"] < 0.05 else f"⚠️ weak (p={c['p_value']:.2f})"
         rows += (f'<tr><td>{label}</td><td class="muted">{desc}</td>'
-                 f'<td class="{"up-t" if pct > 0 else "down-t"}">{fmt_pct(pct)}</td>'
-                 f'<td>{evidence}</td></tr>')
+                    f'<td class="{"up-t" if pct > 0 else "down-t"}">{fmt_pct(pct)}</td>'
+                    f'<td>{evidence}</td></tr>')
     for name, eff in age_coef.items():
         if name != baseline_age:
             pct = np.expm1(eff)
             rows += (f'<tr><td>Property age</td><td class="muted">{html.escape(name.title())} vs {baseline_age}</td>'
-                     f'<td class="{"up-t" if pct > 0 else "down-t"}">{fmt_pct(pct)}</td><td class="muted">—</td></tr>')
+                        f'<td class="{"up-t" if pct > 0 else "down-t"}">{fmt_pct(pct)}</td><td class="muted">—</td></tr>')
     st.markdown('<div class="table-wrap"><table class="res"><thead><tr><th>Feature</th><th>Step</th>'
                 f'<th>Price effect</th><th>Evidence</th></tr></thead><tbody>{rows}</tbody></table></div>',
                 unsafe_allow_html=True)
@@ -341,8 +341,8 @@ with tab2:
             rng = "—" if r["lo"] is None else f"{fmt_pct(np.expm1(r['lo']))} to {fmt_pct(np.expm1(r['hi']))}"
             ev = "—" if r["p"] is None else ("✅ reliable" if r["p"] < 0.05 else f"⚠️ weak (p={r['p']:.2f})")
             rows += (f'<tr><td>{r["label"]}</td><td>{html.escape(r["from_t"])} → {html.escape(r["to_t"])}</td>'
-                     f'<td class="{"up-t" if pct > 0 else "down-t" if pct < 0 else "muted"}">{fmt_pct(pct)}</td>'
-                     f'<td class="muted">{rng}</td><td>{ev}</td></tr>')
+                        f'<td class="{"up-t" if pct > 0 else "down-t" if pct < 0 else "muted"}">{fmt_pct(pct)}</td>'
+                        f'<td class="muted">{rng}</td><td>{ev}</td></tr>')
         st.markdown('<div class="table-wrap"><table class="res"><thead><tr><th>Feature</th><th>Change</th>'
                     '<th>Price effect</th><th>Likely range (95%)</th><th>Evidence</th></tr></thead>'
                     f'<tbody>{rows}</tbody></table></div>', unsafe_allow_html=True)
@@ -353,7 +353,7 @@ with tab2:
                     f"{verb(pct)} the price"
                     + ("" if abs(pct) <= 0.0005 else f" by <b>{fmt_pct(pct)}</b> (≈ <b>{fmt_dcr(base_price * pct)}</b>)") + ".")
         st.caption("Each effect assumes everything else stays the same. In real flats bedrooms, bathrooms and area "
-                   "usually rise together, so combine them here to see the joint effect. Combined effects multiply.")
+                    "usually rise together, so combine them here to see the joint effect. Combined effects multiply.")
 
 # ───────────────────────────── Tab 3: sector comparison ─────────────────────────────
 with tab3:
@@ -367,7 +367,7 @@ with tab3:
     c1, c2 = st.columns(2)
     with c1:
         from_s = st.selectbox("Your current sector", sector_list, index=default_from,
-                              format_func=sector_label, key="sec_from")
+                                format_func=sector_label, key="sec_from")
     with c2:
         to_options = [s for s in sector_list if s != from_s]
         to_default = to_options.index("sector 45") if "sector 45" in to_options else 0
@@ -434,17 +434,17 @@ with tab4:
     xs = np.arange(-1000, 2001, 25)
     figa = go.Figure()
     figa.add_trace(go.Scatter(x=xs, y=np.expm1(c["ci_high"] * xs) * 100, mode="lines", line=dict(width=0),
-                              showlegend=False, hoverinfo="skip"))
+                                showlegend=False, hoverinfo="skip"))
     figa.add_trace(go.Scatter(x=xs, y=np.expm1(c["ci_low"] * xs) * 100, mode="lines", line=dict(width=0),
-                              fill="tonexty", fillcolor="rgba(56,189,248,0.18)", name="95% range", hoverinfo="skip"))
+                                fill="tonexty", fillcolor="rgba(56,189,248,0.18)", name="95% range", hoverinfo="skip"))
     figa.add_trace(go.Scatter(x=xs, y=np.expm1(c["coef"] * xs) * 100, mode="lines", name="Expected effect",
-                              line=dict(color=ACCENT, width=3),
-                              hovertemplate="%{x:+,} sq.ft → %{y:+.1f}%<extra></extra>"))
+                                line=dict(color=ACCENT, width=3),
+                                hovertemplate="%{x:+,} sq.ft → %{y:+.1f}%<extra></extra>"))
     figa.add_trace(go.Scatter(x=[delta_sqft], y=[pct * 100], mode="markers", name="Your selection",
-                              marker=dict(size=14, color=ORANGE, line=dict(color="white", width=2))))
+                                marker=dict(size=14, color=ORANGE, line=dict(color="white", width=2))))
     figa.update_layout(xaxis_title="Change in built-up area (sq.ft)", yaxis_title="Price change (%)")
     st.plotly_chart(style(figa, 430), **STRETCH)
     st.caption("The model assumes each extra sq.ft adds the same percentage everywhere. In practice very large flats "
-               "often cost less per sq.ft, so treat big jumps as rough.")
+                "often cost less per sq.ft, so treat big jumps as rough.")
 
 st.markdown('<div class="footer">Built by Apurba Halder · ML Real Estate System</div>', unsafe_allow_html=True)
