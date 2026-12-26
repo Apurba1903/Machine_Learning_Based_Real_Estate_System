@@ -176,7 +176,7 @@ summary = sector_summary(new_df)
 # ───────────────────────────── Hero + KPIs ─────────────────────────────
 st.markdown("""
 <div class="hero">
-    <h1>📊 Gurgaon Market Analytics</h1>
+    <h1>📊 Market Analytics</h1>
     <p>How prices move across sectors, sizes and configurations — explored from 3,500+ real listings.</p>
 </div>
 """, unsafe_allow_html=True)
@@ -188,7 +188,7 @@ k3.markdown(kpi(f"₹{new_df['price_per_sqft'].median():,.0f}", "Median price / 
 k4.markdown(kpi(f"{new_df['sector'].nunique()}", "Sectors covered"), unsafe_allow_html=True)
 
 # ───────────────────────────── 1. Map ─────────────────────────────
-section("Where is Gurgaon expensive?",
+section("Where are prices highest?",
         "Each bubble is a sector. Colour = average price per sq.ft, size = average built-up area.")
 
 left, right = st.columns([3, 1])
@@ -309,4 +309,4 @@ else:
 section("What do buyers see in the listings?", "Most frequent society features and amenities mentioned across all listings.")
 st.image(make_wordcloud(features_text))
 
-st.markdown('<div class="footer">Built by Apurba · Gurgaon Real Estate ML System</div>', unsafe_allow_html=True)
+st.markdown('<div class="footer">Built by Apurba Halder · ML Real Estate System</div>', unsafe_allow_html=True)
