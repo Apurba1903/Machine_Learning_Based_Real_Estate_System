@@ -1,97 +1,100 @@
-import streamlit as st
-import pandas as pd
-import numpy as np
+import inspect
 import pickle
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import streamlit as st
 
 st.set_page_config(page_title="Price Predictor", page_icon="💰", layout="wide")
 
+# Files sit in the Frontend folder, one level above this page, so no machine-specific paths are needed
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Newer Streamlit uses width="stretch"; older versions use use_container_width=True
+FULL_WIDTH = ({"width": "stretch"} if "width" in inspect.signature(st.button).parameters
+              else {"use_container_width": True})
+
+# ───────────────────────────── Styling ─────────────────────────────
 st.markdown("""
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-        html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
 
-        .page-title { font-size: 1.6rem; font-weight: 700; color: #e2e8f0; margin-bottom: 0.1rem; }
-        .page-sub   { font-size: 0.88rem; color: #94a3b8; margin-bottom: 1rem; }
- 
-        .section-title {
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: #38bdf8;
-            border-left: 3px solid #38bdf8;
-            padding-left: 0.6rem;
-            margin: 1.2rem 0 0.6rem 0;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-        }
+    .hero { background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            padding: 2.2rem 2.2rem; border-radius: 16px; margin-bottom: 1rem; color: white; }
+    .hero h1 { font-size: 2rem; font-weight: 700; margin: 0 0 0.35rem 0; letter-spacing: -0.4px; }
+    .hero p  { font-size: 1rem; color: #a8c0cc; margin: 0; font-weight: 300; }
 
-        div[data-testid="column"] { padding: 0 0.8rem !important; }
-        div[data-testid="stHorizontalBlock"] { gap: 1.2rem; margin-bottom: 0.5rem; }
+    .section-title { font-size: 1.15rem; font-weight: 600; color: #e2e8f0;
+                     border-left: 4px solid #38bdf8; padding-left: 0.75rem; margin: 1.4rem 0 0.6rem 0; }
 
-        /* FIX: Make selected values clearly visible in dropdowns */
-        div[data-baseweb="select"] span,
-        div[data-baseweb="select"] div {
-            color: #f1f5f9 !important;
-            font-weight: 500 !important;
-        }
+    div[data-testid="column"] { padding: 0 0.8rem !important; }
+    div[data-testid="stHorizontalBlock"] { gap: 1.2rem; margin-bottom: 0.5rem; }
 
-        /* FIX: Number input value text */
-        input[type="number"] {
-            color: #f1f5f9 !important;
-            font-weight: 500 !important;
-            font-size: 0.95rem !important;
-        }
+    /* Make selected values clearly visible in dropdowns */
+    div[data-baseweb="select"] span,
+    div[data-baseweb="select"] div { color: #f1f5f9 !important; font-weight: 500 !important; }
 
-        /* FIX: Dropdown option list text */
-        li[role="option"] span {
-            color: #0f172a !important;
-        }
+    /* Number input value text */
+    input[type="number"] { color: #f1f5f9 !important; font-weight: 500 !important; font-size: 0.95rem !important; }
 
-        /* FIX: Widget labels */
-        label[data-testid="stWidgetLabel"] p {
-            color: #cbd5e1 !important;
-            font-size: 0.85rem !important;
-        }
+    /* Dropdown option list text */
+    li[role="option"] span { color: #0f172a !important; }
 
-        /* Selectbox and number input background */
-        div[data-baseweb="select"] > div,
-        div[data-baseweb="input"] > div {
-            background-color: #1e293b !important;
-            border-color: #334155 !important;
-        }
+    /* Widget labels */
+    label[data-testid="stWidgetLabel"] p { color: #cbd5e1 !important; font-size: 0.88rem !important; }
 
-        /* Hover state on dropdown */
-        div[data-baseweb="select"] > div:hover,
-        div[data-baseweb="input"] > div:hover {
-            border-color: #38bdf8 !important;
-        }
+    /* Selectbox and number input background */
+    div[data-baseweb="select"] > div,
+    div[data-baseweb="input"] > div { background-color: #1e293b !important; border-color: #334155 !important; }
 
-        .result-box {
-            background: linear-gradient(135deg, #0f2027, #2c5364);
-            color: white; border-radius: 12px;
-            padding: 1.4rem 2rem; text-align: center; margin-top: 1rem;
-        }
-        .result-range { font-size: 1.8rem; font-weight: 700; margin: 0.3rem 0; }
-        .result-label { font-size: 0.85rem; color: #a8c0cc; }
-        .result-base  { font-size: 0.9rem; color: #cbd5e1; margin-top: 0.3rem; }
-    </style>
+    /* Hover state on dropdown */
+    div[data-baseweb="select"] > div:hover,
+    div[data-baseweb="input"] > div:hover { border-color: #38bdf8 !important; }
+
+    .result-box { background: linear-gradient(135deg, #0f2027, #2c5364); color: white; border-radius: 12px;
+                  padding: 1.4rem 2rem; text-align: center; margin-top: 1rem; }
+    .result-range { font-size: 1.8rem; font-weight: 700; margin: 0.3rem 0; }
+    .result-label { font-size: 0.85rem; color: #a8c0cc; }
+    .result-base  { font-size: 0.9rem; color: #cbd5e1; margin-top: 0.3rem; }
+
+    .footer { text-align: center; color: #64748b; font-size: 0.8rem; margin-top: 3rem;
+              padding-top: 1.5rem; border-top: 1px solid #1e293b; }
+</style>
 """, unsafe_allow_html=True)
 
-# --- Load assets ---
+
+def section(title):
+    st.markdown(f'<div class="section-title">{title}</div>', unsafe_allow_html=True)
+
+
+# ───────────────────────────── Load assets ─────────────────────────────
 @st.cache_resource
 def load_assets():
-    with open(r'C:\Users\ACER\Desktop\Projects\Machine Learning Based Real Estate System\Frontend\df.pkl', 'rb') as f:
+    with open(BASE_DIR / "df.pkl", "rb") as f:
         df = pickle.load(f)
-    with open(r'C:\Users\ACER\Desktop\Projects\Machine Learning Based Real Estate System\Frontend\pipeline.pkl', 'rb') as f:
+    with open(BASE_DIR / "pipeline.pkl", "rb") as f:
         pipeline = pickle.load(f)
     return df, pipeline
 
-df, pipeline = load_assets()
 
-st.markdown('<div class="page-title">💰 Property Price Predictor</div>', unsafe_allow_html=True)
-st.markdown('<div class="page-sub">Estimate residential property prices across Gurgaon sectors</div>', unsafe_allow_html=True)
+try:
+    df, pipeline = load_assets()
+except FileNotFoundError as e:
+    st.error(f"Missing file: {Path(e.filename).name}. Save it into {BASE_DIR} and reload.")
+    st.stop()
 
-# ── Row 1: Property basics ──────────────────────────────────────────────────
-st.markdown('<div class="section-title">Property Basics</div>', unsafe_allow_html=True)
+# ───────────────────────────── Page ─────────────────────────────
+st.markdown("""
+<div class="hero">
+    <h1>💰 Property Price Predictor</h1>
+    <p>Enter the property details below to get an estimated price range.</p>
+</div>
+""", unsafe_allow_html=True)
+
+# ── Row 1: Property basics ──
+section("Property Basics")
 c1, c2, c3 = st.columns(3)
 
 with c1:
@@ -107,8 +110,8 @@ with c3:
         help="Enter area between 100 and 15,000 sq.ft"
     )
 
-# ── Row 2: Rooms ────────────────────────────────────────────────────────────
-st.markdown('<div class="section-title">Rooms</div>', unsafe_allow_html=True)
+# ── Row 2: Rooms ──
+section("Rooms")
 c4, c5, c6 = st.columns(3)
 
 bedroom_options  = [''] + sorted([x for x in df['bedRoom'].unique().tolist() if 1 <= x <= 10])
@@ -122,8 +125,8 @@ with c5:
 with c6:
     balcony = st.selectbox('Balconies', balcony_options)
 
-# ── Row 3: Additional rooms ─────────────────────────────────────────────────
-st.markdown('<div class="section-title">Additional Rooms & Furnishing</div>', unsafe_allow_html=True)
+# ── Row 3: Additional rooms ──
+section("Additional Rooms & Furnishing")
 c7, c8, c9 = st.columns(3)
 
 with c7:
@@ -134,8 +137,8 @@ with c9:
     furnishing_options = [''] + sorted(df['furnishing_type'].unique().tolist())
     furnishing_type = st.selectbox('Furnishing Type', furnishing_options)
 
-# ── Row 4: Property profile ─────────────────────────────────────────────────
-st.markdown('<div class="section-title">Property Profile</div>', unsafe_allow_html=True)
+# ── Row 4: Property profile ──
+section("Property Profile")
 c10, c11, c12 = st.columns(3)
 
 age_options     = [''] + sorted(df['agePossession'].unique().tolist())
@@ -149,9 +152,9 @@ with c11:
 with c12:
     floor_category = st.selectbox('Floor Category', floor_options)
 
-# ── Predict ─────────────────────────────────────────────────────────────────
+# ── Predict ──
 st.markdown("<br>", unsafe_allow_html=True)
-predict_btn = st.button('Predict Price', type='primary', use_container_width=True)
+predict_btn = st.button('Predict Price', type='primary', **FULL_WIDTH)
 
 if predict_btn:
     errors = []
@@ -225,3 +228,5 @@ if predict_btn:
 
         except Exception as e:
             st.error(f"Prediction failed: {e}")
+
+st.markdown('<div class="footer">Built by Apurba Halder · ML Real Estate System</div>', unsafe_allow_html=True)
