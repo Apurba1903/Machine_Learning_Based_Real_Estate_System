@@ -8,6 +8,9 @@ import streamlit as st
 
 st.set_page_config(page_title="Recommend Apartments", page_icon="📍", layout="wide")
 
+from sidebar import render_sidebar
+render_sidebar()
+
 # Paths are relative to this file, so the app works on any machine
 DATA_DIR = Path(__file__).resolve().parent.parent / "datasets"
 FILLED = 54000            # value used earlier to fill "not listed near this landmark"

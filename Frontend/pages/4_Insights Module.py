@@ -11,6 +11,9 @@ import streamlit as st
 
 st.set_page_config(page_title="Price Insights", page_icon="🧠", layout="wide")
 
+from sidebar import render_sidebar
+render_sidebar()
+
 DATA_DIR = Path(__file__).resolve().parent.parent / "datasets"
 
 # Newer Streamlit uses width="stretch"; older versions use use_container_width=True

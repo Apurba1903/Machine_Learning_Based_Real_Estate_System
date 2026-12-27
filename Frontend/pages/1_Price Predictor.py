@@ -8,6 +8,9 @@ import streamlit as st
 
 st.set_page_config(page_title="Price Predictor", page_icon="💰", layout="wide")
 
+from sidebar import render_sidebar
+render_sidebar()
+
 # Files sit in the Frontend folder, one level above this page, so no machine-specific paths are needed
 BASE_DIR = Path(__file__).resolve().parent.parent
 

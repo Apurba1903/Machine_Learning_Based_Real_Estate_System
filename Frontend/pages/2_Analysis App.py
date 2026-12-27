@@ -13,6 +13,9 @@ from wordcloud import STOPWORDS, WordCloud
 
 st.set_page_config(page_title="Market Analytics", page_icon="📊", layout="wide")
 
+from sidebar import render_sidebar
+render_sidebar()
+
 # Paths are relative to this file, so the app works on any machine / on deploy
 DATA_DIR = Path(__file__).resolve().parent.parent / "datasets"
 
