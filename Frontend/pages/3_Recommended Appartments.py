@@ -122,11 +122,14 @@ def load_assets():
             return pickle.load(f)
     location_df = read("location_distance.pkl")
     sims = [np.asarray(read(f"cosine_sim{i}.pkl"), dtype=float) for i in (1, 2, 3)]
-    return location_df, sum(w * s for w, s in zip(WEIGHTS, sims))
+    combined = sum(w * s for w, s in zip(WEIGHTS, sims))
+    off_diagonal = combined[~np.eye(len(combined), dtype=bool)]
+    typical = float(np.clip(np.median(off_diagonal) / sum(WEIGHTS), 0, 1) * 100)   # score of a typical pair
+    return location_df, combined, typical
 
 
 try:
-    location_df, similarity = load_assets()
+    location_df, similarity, typical_pair = load_assets()
 except FileNotFoundError as e:
     st.error(f"Missing file: {Path(e.filename).name}. Save it into {DATA_DIR} and reload.")
     st.stop()
@@ -211,6 +214,9 @@ else:
             section(f"Projects similar to {html.escape(str(pick))}",
                     f"Top {len(order)} matches across all projects, with their distance from {html.escape(selected_location)}.")
             st.markdown(similar_table(names[order], match, landmark_dist, selected_location), unsafe_allow_html=True)
+
+            st.caption(f"Similarity is out of a perfect 100% (identical on every measure). A typical pair of projects "
+                       f"scores about {typical_pair:.0f}%, so the top matches stand well clear of the rest.")
 
             best = names[order[0]]
             st.markdown(f'<div class="insight">Closest match: <b>{html.escape(str(best))}</b> '
